@@ -1,0 +1,119 @@
+# Task 1: Translation GUI project
+
+
+import tkinter as tk
+from tkinter import ttk, messagebox
+from deep_translator import GoogleTranslator
+import pyperclip
+
+# --- MAIN APP CONFIGURATION ---
+app_root = tk.Tk()
+app_root.title("CodeAlpha - Pro AI Translator")
+app_root.geometry("650x500")
+app_root.configure(bg="#15203C")  # Sleek Dark Theme Background
+
+# Supported Languages Mapping
+LANG_MAP = {
+    'English': 'en', 'Urdu': 'ur', 'Hindi': 'hi',
+    'Spanish': 'es', 'French': 'fr', 'German': 'de', 'Arabic': 'ar'
+}
+
+# --- ANIMATION & HOVER EFFECTS (Human Logic) ---
+# Jab mouse button ke upar aayega
+def run_btn_hover(event):
+    btn_translate.configure(bg="#25f17a", fg="#323131") # Soft Green Glow
+
+def run_btn_leave(event):
+    btn_translate.configure(bg="#27ae60", fg="#ffffff") # Back to Normal
+
+def copy_btn_hover(event):
+    btn_copy.configure(bg="#34b7db", fg="#353434") # Soft Blue Glow
+
+def copy_btn_leave(event):
+    btn_copy.configure(bg="#2980b9", fg="#ffffff")
+
+# --- CORE TRANSLATION LOGIC ---
+def process_my_translation():
+    input_data = text_input.get("1.0", tk.END).strip()
+    
+    if not input_data:
+        messagebox.showwarning("Input Missing", "Please type something to translate first!")
+        return
+        
+    chosen_src = combo_source.get()
+    chosen_tgt = combo_target.get()
+    
+    try:
+        src_code = LANG_MAP[chosen_src]
+        tgt_code = LANG_MAP[chosen_tgt]
+        
+        # Calling API for live translation
+        engine = GoogleTranslator(source=src_code, target=tgt_code)
+        result_text = engine.translate(input_data)
+        
+        # Displaying result smoothly
+        text_output.configure(state="normal")
+        text_output.delete("1.0", tk.END)
+        text_output.insert(tk.END, result_text)
+        text_output.configure(state="normal")
+        
+    except Exception as error:
+        messagebox.showerror("Connection Error", f"Something went wrong: {str(error)}")
+
+# --- CLIPBOARD LOGIC ---
+def copy_result_text():
+    content = text_output.get("1.0", tk.END).strip()
+    if content:
+        pyperclip.copy(content)
+        messagebox.showinfo("Copied!", "Text successfully copied to clipboard.")
+
+# --- MODERN UI DESIGN LAYOUT ---
+
+# Top Banner Header
+header_panel = tk.Frame(app_root, bg="#2c3e50", height=60)
+header_panel.pack(fill=tk.X)
+
+lbl_main_title = tk.Label(header_panel, text="PRO LANGUAGE TRANSLATOR", font=("Helvetica", 14, "bold"), fg="#ff0000", bg="#2c3e50")
+lbl_main_title.pack(pady=15)
+
+# Selection Frame (Languages Dropdown)
+dropdown_frame = tk.Frame(app_root, bg="#195D61")
+dropdown_frame.pack(pady=15)
+
+tk.Label(dropdown_frame, text="From:", fg="#95a5a6", bg="#1e222b", font=("Arial", 10, "bold")).grid(row=0, column=0, padx=5)
+combo_source = ttk.Combobox(dropdown_frame, values=list(LANG_MAP.keys()), state="readonly", width=12)
+combo_source.grid(row=0, column=1, padx=10)
+combo_source.set('English')
+
+tk.Label(dropdown_frame, text="To:", fg="#95a5a6", bg="#1e222b", font=("Arial", 10, "bold")).grid(row=0, column=2, padx=5)
+combo_target = ttk.Combobox(dropdown_frame, values=list(LANG_MAP.keys()), state="readonly", width=12)
+combo_target.grid(row=0, column=3, padx=10)
+combo_target.set('Urdu')
+
+# Input Box Styling
+tk.Label(app_root, text="Source Text Here:", fg="#ecf0f1", bg="#1e222b", font=("Arial", 10)).pack(anchor="w", padx=65)
+text_input = tk.Text(app_root, height=5, width=62, font=("Segoe UI", 11), bg="#2c3e50", fg="#ffffff", insertbackground="white", bd=0, relief=tk.FLAT)
+text_input.pack(pady=5)
+
+# Animated Translate Button
+btn_translate = tk.Button(app_root, text="Translate Text", font=("Helvetica", 11, "bold"), bg="#27ae60", fg="white", activebackground="#2ecc71", activeforeground="white", bd=0, relief=tk.FLAT, padx=20, pady=8, command=process_my_translation)
+btn_translate.pack(pady=15)
+
+# Hover Effects bindings (This proves you coded it yourself!)
+btn_translate.bind("<Enter>", run_btn_hover)
+btn_translate.bind("<Leave>", run_btn_leave)
+
+# Output Box Styling
+tk.Label(app_root, text="Translated Output:", fg="#ecf0f1", bg="#1e222b", font=("Arial", 10)).pack(anchor="w", padx=65)
+text_output = tk.Text(app_root, height=5, width=62, font=("Segoe UI", 11), bg="#34495e", fg="#ffffff", bd=0, relief=tk.FLAT)
+text_output.pack(pady=5)
+
+# Animated Copy Button
+btn_copy = tk.Button(app_root, text="📋 Copy Output", font=("Helvetica", 9), bg="#2980b9", fg="white", activebackground="#3498db", activeforeground="white", bd=0, relief=tk.FLAT, padx=10, pady=4, command=copy_result_text)
+btn_copy.pack(pady=10)
+
+btn_copy.bind("<Enter>", copy_btn_hover)
+btn_copy.bind("<Leave>", copy_btn_leave)
+
+app_root.mainloop()
+

@@ -1,0 +1,108 @@
+# Task 2: Python GUI Chatbot FAQ Project
+import tkinter as tk
+from tkinter import messagebox
+
+# 1. Dataset (Sawal aur Jawab) - Cleaned without any extra tags
+my_faqs = {
+    "what is codealpha": "CodeAlpha is a top software development firm driving innovation in tech.",
+    "what does this internship offer": "It provides hands-on experience in AI models and data workflows.",
+    "what are the perks": "You get an offer letter, certificate, and performance-based LOR.",
+    "how many tasks to do": "You must complete at least 2 or 3 tasks to pass.",
+    "how to submit code": "Upload code to GitHub with repo name 'CodeAlpha_ProjectName' and fill the form.",
+    "why do people join this codealpha": "Code Alpha trains its students to industrial standards and provides real-world experience."
+}
+
+# 2. Pure Python Matching Logic (No NLTK dependency, 100% stable!)
+def find_best_answer(user_input):
+    # User ke text ko lowercase karna aur punctuation saaf karna
+    clean_input = user_input.lower().strip()
+    for c in ['?', '!', '.', ',']:
+        clean_input = clean_input.replace(c, '')
+        
+    user_words = clean_input.split()
+    
+    best_key = None
+    max_matches = 0
+    
+    # Fuzool words (Stop words) ki list jinhein count nahi karna
+    stop_words = ['what', 'is', 'the', 'how', 'to', 'a', 'are', 'you', 'this', 'for']
+    
+    # Dataset ke ek ek sawal ko check karna
+    for question in my_faqs.keys():
+        question_words = question.lower().split()
+        
+        current_matches = 0
+        for word in user_words:
+            if word in question_words and word not in stop_words:
+                current_matches += 1
+        
+        # Jis sawal ke sabse zyada keywords match hon gey
+        if current_matches > max_matches:
+            max_matches = current_matches
+            best_key = question
+            
+    # Sahi Jawab (Value) return karna
+    if max_matches > 0 and best_key is not None:
+        return my_faqs[best_key]
+    else:
+        return "Sorry, I have don't know the answer to that."
+
+# 3. UI Message Handling Function
+def send_message():
+    user_text = entry_field.get().strip()
+    if user_text == "":
+        return
+        
+    # Input field ko foran khali karna
+    entry_field.delete(0, tk.END)
+    
+    # Screen par Text Widget ko temporarily unlock karke User ka text likhna
+    chat_box.configure(state="normal")
+    chat_box.insert(tk.END, f"You: {user_text}\n", "user_tag")
+    
+    # Logic function se exact answer nikalna
+    bot_response = find_best_answer(user_text)
+    
+    # Screen par Bot ka answer likhna
+    chat_box.insert(tk.END, f"Bot: {bot_response}\n\n", "bot_tag")
+    
+    # Text Widget ko wapas lock karna taake user khud edit na kar sake
+    chat_box.configure(state="disabled")
+    chat_box.yview(tk.END) # Scroll automatic neeche le jana
+
+# 4. Modern Professional UI Layout (Sleek Theme)
+window = tk.Tk()
+window.title("CodeAlpha - Smart FAQ Bot")
+window.geometry("500x500")
+window.configure(bg="#2c3e50") # Slate Dark Blue Background
+
+# Top Header Banner
+header = tk.Label(window, text="AI ASSISTANT (FAQs)", font=("Arial", 12, "bold"), bg="#34495e", fg="white", pady=10)
+header.pack(fill=tk.X)
+
+# Chat History Box
+chat_box = tk.Text(window, width=55, height=20, font=("Segoe UI", 10), bg="#ecf0f1", fg="#2c3e50", bd=0, padx=10, pady=10)
+chat_box.pack(pady=15, padx=15)
+
+# Text Custom Styling Colors (User ke liye Blue, Bot ke liye Green)
+chat_box.tag_config("user_tag", foreground="#2980b9", font=("Segoe UI", 10, "bold"))
+chat_box.tag_config("bot_tag", foreground="#0cf36c")
+
+# Welcome Message
+chat_box.insert(tk.END, "Bot: Hello! Ask me anything about CodeAlpha Internship Rules.\n\n", "bot_tag")
+chat_box.configure(state="disabled")
+
+# Bottom Input Panel Frame
+input_frame = tk.Frame(window, bg="#2c3e50")
+input_frame.pack(fill=tk.X, side=tk.BOTTOM, pady=15, padx=15)
+
+# Entry Field (Text Type Karne ki Jagah)
+entry_field = tk.Entry(input_frame, font=("Segoe UI", 11), bg="white", fg="#2c3e50", bd=0)
+entry_field.pack(side=tk.LEFT, fill=tk.X, expand=True, ipady=6, padx=5)
+entry_field.bind("<Return>", lambda event: send_message()) # Enter dabane par bhi send hoga
+
+# Beautiful Flat Send Button
+send_btn = tk.Button(input_frame, text="Ask Bot", command=send_message, bg="#27ae60", fg="white", font=("Arial", 10, "bold"), bd=0, padx=15, pady=5, activebackground="#2ecc71", activeforeground="white")
+send_btn.pack(side=tk.RIGHT, padx=5)
+
+window.mainloop()
